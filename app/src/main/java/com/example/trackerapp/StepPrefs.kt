@@ -167,6 +167,27 @@ class StepPrefs(context: Context) {
         }
     }
 
+    fun getHeightFeet(): Int = prefs.getInt(KEY_HEIGHT_FEET, DEFAULT_HEIGHT_FEET)
+
+    fun getHeightInches(): Int = prefs.getInt(KEY_HEIGHT_INCHES, DEFAULT_HEIGHT_INCHES)
+
+    fun setHeight(feet: Int, inches: Int) {
+        prefs.edit()
+            .putInt(KEY_HEIGHT_FEET, feet)
+            .putInt(KEY_HEIGHT_INCHES, inches)
+            .apply()
+    }
+
+    /**
+     * Computes walking step length in meters from height (height_cm * 0.414 / 100).
+     * Default 5'6" (167.64 cm) gives ~0.694 m per step.
+     */
+    fun getStrideMeters(): Double {
+        val totalInches = (getHeightFeet() * 12) + getHeightInches()
+        val heightCm = totalInches * 2.54
+        return (heightCm * STRIDE_HEIGHT_FACTOR) / 100.0
+    }
+
     companion object {
         private const val PREFS_NAME = "tracker_app_prefs"
         private const val KEY_BASELINE_DATE = "baseline_date"
@@ -183,5 +204,11 @@ class StepPrefs(context: Context) {
 
         private const val KEY_HISTORY_JSON = "history_json"
         private const val MAX_HISTORY_DAYS = 7
+
+        private const val KEY_HEIGHT_FEET = "height_feet"
+        private const val KEY_HEIGHT_INCHES = "height_inches"
+        private const val DEFAULT_HEIGHT_FEET = 5
+        private const val DEFAULT_HEIGHT_INCHES = 6
+        private const val STRIDE_HEIGHT_FACTOR = 0.414
     }
 }

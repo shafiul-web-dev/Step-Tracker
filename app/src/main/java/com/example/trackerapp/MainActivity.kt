@@ -8,13 +8,17 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.trackerapp.databinding.ActivityMainBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -48,6 +52,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         binding.btnGrantPermission.setOnClickListener {
             requestActivityPermission()
+        }
+
+        binding.btnChangeHeight.setOnClickListener {
+            showHeightDialog()
         }
 
         binding.btnTripToggle.setOnClickListener {
@@ -134,9 +142,54 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun renderAll() {
+        renderHeightUi()
         renderTodayUi(stepPrefs.getTodaySteps())
         renderTripUi()
         renderHistoryUi()
+    }
+
+    private fun renderHeightUi() {
+        binding.tvHeightInfo.text = getString(
+            R.string.height_format,
+            stepPrefs.getHeightFeet(),
+            stepPrefs.getHeightInches(),
+            stepPrefs.getStrideMeters()
+        )
+    }
+
+    private fun showHeightDialog() {
+        val density = resources.displayMetrics.density
+        val pad = (20 * density).toInt()
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, (8 * density).toInt(), pad, 0)
+        }
+
+        val etFeet = EditText(this).apply {
+            hint = getString(R.string.feet_hint)
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText(stepPrefs.getHeightFeet().toString())
+        }
+        val etInches = EditText(this).apply {
+            hint = getString(R.string.inches_hint)
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText(stepPrefs.getHeightInches().toString())
+        }
+
+        container.addView(etFeet)
+        container.addView(etInches)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.set_height_title)
+            .setView(container)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val feet = (etFeet.text.toString().toIntOrNull() ?: 5).coerceIn(3, 8)
+                val inches = (etInches.text.toString().toIntOrNull() ?: 6).coerceIn(0, 11)
+                stepPrefs.setHeight(feet, inches)
+                renderAll()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun renderTodayUi(steps: Long) {
@@ -211,11 +264,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         NumberFormat.getIntegerInstance(Locale.US).format(steps)
 
     private fun formatDistanceKm(steps: Long): String {
-        val km = (steps * AVERAGE_STRIDE_METERS) / 1000.0
+        val km = (steps * stepPrefs.getStrideMeters()) / 1000.0
         return String.format(Locale.US, "%.2f km", km)
-    }
-
-    companion object {
-        private const val AVERAGE_STRIDE_METERS = 0.762
     }
 }

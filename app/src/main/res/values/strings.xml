@@ -15,4 +15,11 @@
     <string name="grant_permission">Allow Activity Recognition</string>
     <string name="permission_needed">Activity recognition permission is required to count your steps.</string>
     <string name="sensor_unavailable">Step counter sensor is not available on this device.</string>
+    <string name="height_format">Height: %1$d\'%2$d\" (%.2f m/step)</string>
+    <string name="change_height">Change</string>
+    <string name="set_height_title">Set Your Height</string>
+    <string name="feet_hint">Feet (e.g. 5)</string>
+    <string name="inches_hint">Inches (0–11)</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
 </resources>
