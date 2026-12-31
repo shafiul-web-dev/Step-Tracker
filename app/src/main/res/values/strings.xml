@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Step Tracker</string>
+    <string name="today_title">Today</string>
+    <string name="steps_label">Steps</string>
+    <string name="distance_label">Distance</string>
+    <string name="trip_title">Trip Counter</string>
+    <string name="trip_ready">Ready</string>
+    <string name="trip_tracking">Tracking</string>
+    <string name="trip_last">Last Trip</string>
+    <string name="start_trip">Start</string>
+    <string name="stop_trip">Stop</string>
+    <string name="history_title">Last 7 Days</string>
+    <string name="history_empty">No previous days recorded yet.</string>
+    <string name="grant_permission">Allow Activity Recognition</string>
+    <string name="permission_needed">Activity recognition permission is required to count your steps.</string>
+    <string name="sensor_unavailable">Step counter sensor is not available on this device.</string>
+</resources>
